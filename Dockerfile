@@ -20,30 +20,30 @@
 FROM docker.io/chainguard/bash:latest AS gocd-agent-unzip
 ARG TARGETARCH
 ARG UID=1000
-RUN curl --fail --location --silent --show-error "https://download.gocd.org/binaries/26.2.0-23275/generic/go-agent-26.2.0-23275.zip" > /tmp/go-agent-26.2.0-23275.zip && \
-    unzip -q /tmp/go-agent-26.2.0-23275.zip -d / && \
+RUN curl --fail --location --silent --show-error "https://download.gocd.org/binaries/26.3.0-23653/generic/go-agent-26.3.0-23653.zip" > /tmp/go-agent-26.3.0-23653.zip && \
+    unzip -q /tmp/go-agent-26.3.0-23653.zip -d / && \
     mkdir -p /go-agent/wrapper /go-agent/bin && \
-    mv -v /go-agent-26.2.0/LICENSE /go-agent/LICENSE && \
-    mv -v /go-agent-26.2.0/*.md /go-agent && \
-    mv -v /go-agent-26.2.0/bin/go-agent /go-agent/bin/go-agent && \
-    mv -v /go-agent-26.2.0/lib /go-agent/lib && \
-    mv -v /go-agent-26.2.0/logs /go-agent/logs && \
-    mv -v /go-agent-26.2.0/run /go-agent/run && \
-    mv -v /go-agent-26.2.0/wrapper-config /go-agent/wrapper-config && \
+    mv -v /go-agent-26.3.0/LICENSE /go-agent/LICENSE && \
+    mv -v /go-agent-26.3.0/*.md /go-agent && \
+    mv -v /go-agent-26.3.0/bin/go-agent /go-agent/bin/go-agent && \
+    mv -v /go-agent-26.3.0/lib /go-agent/lib && \
+    mv -v /go-agent-26.3.0/logs /go-agent/logs && \
+    mv -v /go-agent-26.3.0/run /go-agent/run && \
+    mv -v /go-agent-26.3.0/wrapper-config /go-agent/wrapper-config && \
     WRAPPERARCH=$(if [ $TARGETARCH == amd64 ]; then echo x86-64; elif [ $TARGETARCH == arm64 ]; then echo arm-64; else echo $TARGETARCH is unknown!; exit 1; fi) && \
-    mv -v /go-agent-26.2.0/wrapper/wrapper-linux-$WRAPPERARCH /go-agent/wrapper/ && \
-    mv -v /go-agent-26.2.0/wrapper/libwrapper-linux-$WRAPPERARCH.so /go-agent/wrapper/ && \
-    mv -v /go-agent-26.2.0/wrapper/wrapper.jar /go-agent/wrapper/ && \
+    mv -v /go-agent-26.3.0/wrapper/wrapper-linux-$WRAPPERARCH /go-agent/wrapper/ && \
+    mv -v /go-agent-26.3.0/wrapper/libwrapper-linux-$WRAPPERARCH.so /go-agent/wrapper/ && \
+    mv -v /go-agent-26.3.0/wrapper/wrapper.jar /go-agent/wrapper/ && \
     chown -R ${UID}:0 /go-agent && chmod -R g=u /go-agent
 FROM docker.io/almalinux:9-minimal
 ARG TARGETARCH
 
-LABEL gocd.version="26.2.0" \
+LABEL gocd.version="26.3.0" \
   description="GoCD agent based on docker.io/almalinux:9-minimal" \
   maintainer="GoCD Team <go-cd-dev@googlegroups.com>" \
   url="https://www.gocd.org" \
-  gocd.full.version="26.2.0-23275" \
-  gocd.git.sha="03ae39c9d55089cc90f13ab3b6f0ba848da47349"
+  gocd.full.version="26.3.0-23653" \
+  gocd.git.sha="3ebfaa8761cf12ac29323eeb363b131cbfa147c9"
 
 # force encoding
 ENV LANG=en_US.UTF-8 LANGUAGE=en_US:en LC_ALL=en_US.UTF-8
@@ -68,6 +68,7 @@ RUN \
   mkdir -p /gocd-jre && \
   tar -xf /tmp/jre.tar.gz -C /gocd-jre --strip 1 && \
   rm -rf /tmp/jre.tar.gz && \
+  rm -f /gocd-jre/lib/server/classes.jsa /gocd-jre/lib/server/classes_nocoops*.jsa && \
   mkdir -p /go-agent /docker-entrypoint.d /go-working-dir /godata
 
 ADD docker-entrypoint.sh /
